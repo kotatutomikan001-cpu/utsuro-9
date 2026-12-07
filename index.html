@@ -142,6 +142,10 @@
       <button class="chip on" data-f="all">すべて</button>
       <button class="chip" data-f="y">YouTube</button>
       <button class="chip" data-f="t">Twitch</button>
+      <select id="sort" aria-label="並び替え" style="margin-left:auto; font-family:inherit; font-weight:800; font-size:13px; border:2px solid var(--lav-deep); border-radius:999px; padding:5px 10px; color:var(--lav-dark); background:#fff;">
+        <option value="new">新しい順</option>
+        <option value="old">古い順</option>
+      </select>
     </div>
     <div class="date-row">
       <label for="date-from">配信日</label>
@@ -237,6 +241,14 @@ function renderResults(){
   if (dFrom || dTo){
     list = list.filter(s => s.d && (!dFrom || s.d >= dFrom) && (!dTo || s.d <= dTo));
   }
+  const dir = $('sort').value === 'old' ? 1 : -1;
+  list = list.slice().sort((a, b) => {
+    const da = a.d || '', db = b.d || '';
+    if (da === db) return 0;
+    if (!da) return 1;
+    if (!db) return -1;
+    return (da < db ? -1 : 1) * dir;
+  });
   const total = list.length;
   list = list.slice(0, 60);
   box.innerHTML = '';
@@ -263,6 +275,7 @@ function renderResults(){
 }
 
 $('search').addEventListener('input', renderResults);
+$('sort').addEventListener('change', renderResults);
 $('date-from').addEventListener('change', renderResults);
 $('date-to').addEventListener('change', renderResults);
 $('date-clear').addEventListener('click', () => {
