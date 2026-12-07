@@ -74,6 +74,17 @@
     border:2px solid var(--lav-deep); background:#fff; color:var(--lav-dark); padding:5px 14px;
   }
   .chip.on{background:var(--lav-deep); color:#fff;}
+
+  .date-row{display:flex; gap:8px; align-items:center; margin:0 0 10px; flex-wrap:wrap;}
+  .date-row label{font-size:13px; font-weight:800; color:var(--lav-dark);}
+  .date-row input{
+    font-family:inherit; font-size:14px; border:2px solid var(--lav);
+    border-radius:10px; padding:6px 8px; color:var(--ink);
+  }
+  .date-row button{
+    font-family:inherit; font-weight:800; font-size:13px; border-radius:999px; cursor:pointer;
+    border:2px solid var(--lav-deep); background:#fff; color:var(--lav-dark); padding:5px 14px;
+  }
   .results{display:grid; gap:8px; max-height:460px; overflow-y:auto; padding-right:2px;}
   .res{
     display:flex; gap:10px; align-items:center; text-align:left; width:100%;
@@ -131,6 +142,13 @@
       <button class="chip on" data-f="all">すべて</button>
       <button class="chip" data-f="y">YouTube</button>
       <button class="chip" data-f="t">Twitch</button>
+    </div>
+    <div class="date-row">
+      <label for="date-from">配信日</label>
+      <input id="date-from" type="date">
+      <span>〜</span>
+      <input id="date-to" type="date">
+      <button id="date-clear" type="button">クリア</button>
     </div>
     <div class="results" id="results"></div>
     <p class="note">一覧にない配信は、YouTube / Twitch のURLを貼って追加できます。</p>
@@ -215,6 +233,10 @@ function renderResults(){
   const box = $('results');
   let list = STREAMS.filter(s => filter === 'all' || s.p === filter);
   if (q) list = list.filter(s => s.t.toLowerCase().includes(q));
+  const dFrom = $('date-from').value, dTo = $('date-to').value;
+  if (dFrom || dTo){
+    list = list.filter(s => s.d && (!dFrom || s.d >= dFrom) && (!dTo || s.d <= dTo));
+  }
   const total = list.length;
   list = list.slice(0, 60);
   box.innerHTML = '';
@@ -241,6 +263,13 @@ function renderResults(){
 }
 
 $('search').addEventListener('input', renderResults);
+$('date-from').addEventListener('change', renderResults);
+$('date-to').addEventListener('change', renderResults);
+$('date-clear').addEventListener('click', () => {
+  $('date-from').value = '';
+  $('date-to').value = '';
+  renderResults();
+});
 document.querySelectorAll('.chip').forEach(c => {
   c.addEventListener('click', () => {
     document.querySelectorAll('.chip').forEach(x => x.classList.remove('on'));
