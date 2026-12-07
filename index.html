@@ -155,6 +155,11 @@
       <button id="date-clear" type="button">クリア</button>
     </div>
     <div class="results" id="results"></div>
+    <div class="date-row" id="pager" style="justify-content:center; margin-top:12px;">
+      <button id="page-prev" type="button">← 前へ</button>
+      <span id="page-info" style="font-weight:800; font-size:14px;"></span>
+      <button id="page-next" type="button">次へ →</button>
+    </div>
     <p class="note">一覧にない配信は、YouTube / Twitch のURLを貼って追加できます。</p>
     <div class="url-row">
       <input id="url-input" type="url" placeholder="配信のURLを貼る">
@@ -172,6 +177,8 @@ const LS_KEY = 'utsuro9_v1';
 let slots = Array(9).fill(null); // {p:'y'|'t', id, t, th?}
 let selected = 0;
 let filter = 'all';
+let page = 0;
+const PAGE_SIZE = 30;
 
 const $ = id => document.getElementById(id);
 const thumbOf = s => s.p === 'y'
@@ -250,7 +257,14 @@ function renderResults(){
     return (da < db ? -1 : 1) * dir;
   });
   const total = list.length;
-  list = list.slice(0, 60);
+  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  if (page >= pages) page = pages - 1;
+  if (page < 0) page = 0;
+  list = list.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+  $('page-info').textContent = total ? (page + 1) + ' / ' + pages + ' ページ（全' + total + '件）' : '';
+  $('page-prev').disabled = page === 0;
+  $('page-next').disabled = page >= pages - 1;
+  $('pager').style.display = total ? 'flex' : 'none';
   box.innerHTML = '';
   if (!list.length){
     box.innerHTML = '<div class="none">見つかりませんでした。URL貼り付けでも追加できます</div>';
@@ -266,21 +280,16 @@ function renderResults(){
     b.addEventListener('click', () => putStream(s));
     box.appendChild(b);
   });
-  if (total > list.length){
-    const d = document.createElement('div');
-    d.className = 'none';
-    d.textContent = '他 ' + (total - list.length) + ' 件…検索ワードで絞り込んでください';
-    box.appendChild(d);
-  }
 }
 
-$('search').addEventListener('input', renderResults);
-$('sort').addEventListener('change', renderResults);
-$('date-from').addEventListener('change', renderResults);
-$('date-to').addEventListener('change', renderResults);
+$('search').addEventListener('input', () => { page = 0; renderResults(); });
+$('sort').addEventListener('change', () => { page = 0; renderResults(); });
+$('date-from').addEventListener('change', () => { page = 0; renderResults(); });
+$('date-to').addEventListener('change', () => { page = 0; renderResults(); });
 $('date-clear').addEventListener('click', () => {
   $('date-from').value = '';
   $('date-to').value = '';
+  page = 0;
   renderResults();
 });
 document.querySelectorAll('.chip').forEach(c => {
@@ -288,10 +297,13 @@ document.querySelectorAll('.chip').forEach(c => {
     document.querySelectorAll('.chip').forEach(x => x.classList.remove('on'));
     c.classList.add('on');
     filter = c.dataset.f;
+    page = 0;
     renderResults();
   });
 });
 $('name-input').addEventListener('input', save);
+$('page-prev').addEventListener('click', () => { page--; renderResults(); });
+$('page-next').addEventListener('click', () => { page++; renderResults(); });
 
 $('btn-url').addEventListener('click', () => {
   const url = $('url-input').value.trim();
