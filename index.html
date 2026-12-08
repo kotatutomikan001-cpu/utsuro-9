@@ -261,7 +261,6 @@ function putStream(s){
   let idx = selected;
   if (slots[idx] && slots.some(x => !x)) idx = slots.indexOf(null);
   slots[idx] = {p: s.p, id: s.id, t: s.t, th: s.th};
-  if (v && params.get('name')) $('name-input').value = params.get('name');
   const next = slots.indexOf(null);
   selected = next >= 0 ? next : idx;
   renderGrid(); save();
