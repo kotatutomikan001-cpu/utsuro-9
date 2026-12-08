@@ -95,6 +95,12 @@
   .res img{width:112px; aspect-ratio:16/9; object-fit:cover; border-radius:8px; flex:0 0 auto; background:#d7e9f5;}
   .res .rt{font-size:13px; font-weight:700; line-height:1.4; color:var(--ink);}
   .res .rd{font-size:11px; opacity:.7; margin-top:2px;}
+  .res .link-btn{
+    flex:0 0 auto; margin-left:auto; font-size:12px; font-weight:800; text-decoration:none;
+    color:var(--lav-dark); border:2px solid var(--lav-deep); border-radius:999px;
+    padding:5px 12px; background:#fff; white-space:nowrap;
+  }
+  .res .link-btn:hover{background:var(--lav-deep); color:#fff;}
   .none{text-align:center; padding:18px 0; opacity:.75; font-size:14px;}
   .url-row{display:flex; gap:8px; margin-top:10px;}
   .url-row input{flex:1; font-family:inherit; font-size:14px; border:2px solid var(--lav); border-radius:12px; padding:9px 12px; min-width:0;}
@@ -271,13 +277,15 @@ function renderResults(){
     return;
   }
   list.forEach(s => {
-    const b = document.createElement('button');
+    const b = document.createElement('div');
     b.className = 'res';
     b.innerHTML = '<img alt="" loading="lazy" src="' + thumbOf(s) + '">' +
       '<div><div class="rt"></div><div class="rd">' +
-      (s.p === 'y' ? 'YouTube' : 'Twitch') + (s.d ? ' ・ 配信日 ' + s.d : '') + '</div></div>';
+      (s.p === 'y' ? 'YouTube' : 'Twitch') + (s.d ? ' ・ 配信日 ' + s.d : '') + '</div></div>' +
+      '<a class="link-btn" target="_blank" rel="noopener" href="' + linkOf(s) + '">配信を見る ↗</a>';
     b.querySelector('.rt').textContent = s.t;
     b.addEventListener('click', () => putStream(s));
+    b.querySelector('.link-btn').addEventListener('click', ev => ev.stopPropagation());
     box.appendChild(b);
   });
 }
