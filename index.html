@@ -159,7 +159,7 @@
   <div class="card btns">
     <button class="btn" id="btn-image">画像を保存する</button>
     <button class="btn x" id="btn-x">𝕏 結果を投稿</button>
-    <button class="btn sub2" id="btn-copy">共有リンクをコピー</button>
+    <button class="btn sub2" id="btn-copy">𝕏 共有リンクを投稿</button>
   </div>
 
   <div class="card">
@@ -367,11 +367,10 @@ function shareUrl(){
   return base + '?v=' + v + (name ? '&name=' + encodeURIComponent(name) : '');
 }
 
-$('btn-copy').addEventListener('click', async () => {
-  try{
-    await navigator.clipboard.writeText(shareUrl());
-    toast('共有リンクをコピーしました');
-  }catch(e){ toast('コピーできませんでした'); }
+$('btn-copy').addEventListener('click', () => {
+  const name = $('name-input').value.trim() || '私';
+  const text = name + 'を構成する9つの氷室うつろ配信\n#氷室うつろ\n#私を構成する9つの氷室うつろ配信\n' + shareUrl();
+  window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(text), '_blank');
 });
 
 $('btn-x').addEventListener('click', async () => {
