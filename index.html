@@ -363,10 +363,35 @@ $('btn-copy').addEventListener('click', async () => {
   }catch(e){ toast('コピーできませんでした'); }
 });
 
-$('btn-x').addEventListener('click', () => {
+$('btn-x').addEventListener('click', async () => {
   const name = $('name-input').value.trim() || '私';
   const text = name + 'を構成する9つの氷室うつろ配信\n#氷室うつろ\n' + shareUrl();
-  window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(text), '_blank');
+  const btn = $('btn-x');
+  btn.disabled = true;
+  btn.textContent = '画像を作っています…';
+  try{
+    const blob = await makeImageBlob();
+    const file = new File([blob], 'utsuro9.png', {type: 'image/png'});
+    if (navigator.canShare && navigator.canShare({files: [file]})){
+      await navigator.share({files: [file], text});
+      return;
+    }
+    // PCなど共有シートが使えない環境：画像を保存して投稿画面を開く
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'utsuro9.png';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(text), '_blank');
+    toast('画像を保存しました。投稿画面で添付してください');
+  }catch(e){
+    if (e && e.name !== 'AbortError'){
+      window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(text), '_blank');
+    }
+  }finally{
+    btn.disabled = false;
+    btn.textContent = '𝕏 結果を投稿';
+  }
 });
 
 function loadImg(src){
@@ -399,11 +424,7 @@ function wrapText(ctx, text, maxW, maxLines){
   return lines;
 }
 
-$('btn-image').addEventListener('click', async () => {
-  const btn = $('btn-image');
-  btn.disabled = true;
-  btn.textContent = '画像を作っています…';
-  try{
+async function makeImageBlob(){
     const W = 1200, pad = 48, gap = 20;
     const cellW = (W - pad * 2 - gap * 2) / 3;
     const imgH = cellW * 9 / 16, capH = 86;
@@ -461,7 +482,15 @@ $('btn-image').addEventListener('click', async () => {
     ctx.font = '700 24px "M PLUS Rounded 1c", sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('#氷室うつろ', W / 2, H - 26);
-    const blob = await new Promise(res => cv.toBlob(res, 'image/png'));
+    return await new Promise(res => cv.toBlob(res, 'image/png'));
+}
+
+$('btn-image').addEventListener('click', async () => {
+  const btn = $('btn-image');
+  btn.disabled = true;
+  btn.textContent = '画像を作っています…';
+  try{
+    const blob = await makeImageBlob();
     const file = new File([blob], 'utsuro9.png', {type: 'image/png'});
     if (navigator.canShare && navigator.canShare({files: [file]})){
       await navigator.share({files: [file]});
