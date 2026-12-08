@@ -365,7 +365,7 @@ $('btn-copy').addEventListener('click', async () => {
 
 $('btn-x').addEventListener('click', async () => {
   const name = $('name-input').value.trim() || '私';
-  const text = name + 'を構成する9つの氷室うつろ配信\n#私を構成する9つの氷室うつろ配信\n#氷室うつろ\n' + location.origin + location.pathname;
+  const text = name + 'を構成する9つの氷室うつろ配信\n#氷室うつろ\n#私を構成する9つの氷室うつろ配信\n' + location.origin + location.pathname;
   const btn = $('btn-x');
   btn.disabled = true;
   btn.textContent = '画像を作っています…';
@@ -481,7 +481,7 @@ async function makeImageBlob(){
     ctx.fillStyle = '#5da9dd';
     ctx.font = '700 24px "M PLUS Rounded 1c", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('#私を構成する9つの氷室うつろ配信', W / 2, H - 26);
+    ctx.fillText('#氷室うつろ　#私を構成する9つの氷室うつろ配信', W / 2, H - 26);
     return await new Promise(res => cv.toBlob(res, 'image/png'));
 }
 
