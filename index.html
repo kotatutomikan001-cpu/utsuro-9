@@ -116,6 +116,23 @@
     max-width:90vw; text-align:center;
   }
   .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+  body{overflow-x:hidden;}
+  .filters{flex-wrap:wrap; align-items:center;}
+  .chip{white-space:nowrap; flex:0 0 auto;}
+  .filters select{flex:0 0 auto; white-space:nowrap;}
+  .results{overflow-x:hidden;}
+  .res{min-width:0;}
+  .res > div{min-width:0; flex:1;}
+  .res .rt{overflow-wrap:anywhere;}
+  .date-row input{min-width:0; flex:1 1 120px;}
+  @media (max-width:560px){
+    .res img{width:88px;}
+    .res .rt{font-size:12px;}
+    .res .link-btn{font-size:11px; padding:4px 9px;}
+    .chip{font-size:12px; padding:5px 12px;}
+    .filters select{font-size:12px !important;}
+  }
   @media (min-width:768px) and (hover:hover){ .wrap{zoom:1.15;} }
 </style>
 </head>
