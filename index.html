@@ -261,6 +261,7 @@ function putStream(s){
   let idx = selected;
   if (slots[idx] && slots.some(x => !x)) idx = slots.indexOf(null);
   slots[idx] = {p: s.p, id: s.id, t: s.t, th: s.th};
+  if (v && params.get('name')) $('name-input').value = params.get('name');
   const next = slots.indexOf(null);
   selected = next >= 0 ? next : idx;
   renderGrid(); save();
@@ -542,7 +543,6 @@ $('btn-image').addEventListener('click', async () => {
       slots[i] = found ? {p, id, t: found.t, th: found.th}
                        : {p, id, t: p === 'y' ? 'YouTube配信' : 'Twitch配信'};
     });
-    if (params.get('name')) $('name-input').value = params.get('name');
   } else {
     try{
       const saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
@@ -552,6 +552,7 @@ $('btn-image').addEventListener('click', async () => {
       }
     }catch(e){}
   }
+  if (v && params.get('name')) $('name-input').value = params.get('name');
   const next = slots.indexOf(null);
   selected = next >= 0 ? next : 0;
   renderGrid();
